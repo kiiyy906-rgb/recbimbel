@@ -87,7 +87,7 @@ Akun pengguna yang dapat login ke panel admin. Hanya admin yang memiliki akun; p
 | `id_admin` | INT UNSIGNED | Tidak | AUTO_INCREMENT | PK | Identitas admin |
 | `nama` | VARCHAR(100) | Tidak | - | | Nama lengkap admin |
 | `username` | VARCHAR(50) | Tidak | - | UQ | Username login (unik) |
-| `password_hash` | VARCHAR(255) | Tidak | - | | Hash password admin berupa MD5 (32 karakter hex); dapat diedit langsung lewat `MD5('...')`; hash bcrypt lama tetap dikenali & di-upgrade saat login berhasil |
+| `password_hash` | VARCHAR(255) | Tidak | - | | Hash password admin berupa bcrypt dari `password_hash(..., PASSWORD_BCRYPT)` (60 karakter, awalan `$2y$`); hash MD5 lama tetap dikenali & di-upgrade ke bcrypt saat login berhasil |
 | `aktif` | TINYINT(1) | Tidak | 1 | | 1 = aktif, 0 = nonaktif (tidak bisa login) |
 | `last_login` | DATETIME | Ya | NULL | | Waktu login terakhir yang berhasil |
 | `created_at` | DATETIME | Tidak | CURRENT_TIMESTAMP | | Waktu akun dibuat |
@@ -465,7 +465,7 @@ Digunakan oleh **Laporan Program Siswa** (`admin/laporan/riwayat.php`). Aplikasi
 | `program` | 7 | Bahasa Inggris, Speaking Class, Matematika, Calistung, Semua Mata Pelajaran SD, TKA Bahasa Inggris, TKA Matematika |
 | `pengajar` | 4 | Rinawaty, M.Pd (Bahasa Inggris); Marsanda Putri, S.Pd (Bahasa Inggris); Fajriati, S.Pd (Umum); Ana Daturahmi, S.E. (Umum) |
 | `periode` | 2 | 2026/2027 Ganjil (aktif), 2026/2027 Genap (nonaktif) |
-| `admin` | 0 | Dibuat melalui `setup.php` (password tersimpan sebagai hash MD5) |
+| `admin` | 0 | Dibuat melalui `setup.php` (password tersimpan sebagai hash bcrypt) |
 
 ### Data demo (`sql/seed_demo.sql`)
 

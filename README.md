@@ -19,7 +19,7 @@ Hanya **admin** yang memiliki akun dan dapat login. Calon siswa mendaftar online
 - **Halaman Sukses** (`public/sukses.php`): nomor pendaftaran, rincian biaya pendaftaran + paket, total yang harus dibayar, serta instruksi pembayaran dengan pilihan metode **QRIS** (menampilkan gambar QR) atau **No Rekening** (menampilkan nama bank, nomor rekening, atas nama, dan tombol salin), plus pencarian ulang bukti dengan nomor pendaftaran + nomor HP wali.
 
 ### Panel Admin (wajib login)
-- **Login / Logout** dengan verifikasi password MD5 (`admin_password_verify()` — mendukung `password_hash` MD5 32 karakter hex agar dapat diedit langsung di database; hash bcrypt lama tetap dikenali dan di-upgrade otomatis), sesi aman, `session_regenerate_id()`, pembatasan percobaan login per IP, dan log aktivitas.
+- **Login / Logout** dengan verifikasi password **bcrypt** (`admin_password_hash()` / `admin_password_verify()` memakai `password_hash()` + `password_verify()`), sesi aman, `session_regenerate_id()`, pembatasan percobaan login per IP (5 kali gagal / 15 menit, aktif), dan log aktivitas. Hash MD5 dari versi sebelumnya tetap dikenali lalu otomatis di-upgrade ke bcrypt saat login berhasil.
 - **Notifikasi pendaftaran realtime**: lonceng di topbar admin menampilkan jumlah pendaftaran berstatus `menunggu_pembayaran` (badge), daftar terbaru saat diklik, dan toast otomatis ketika ada pendaftaran baru masuk. Data diambil dari endpoint `admin/ajax/notifikasi_pendaftaran.php` setiap 5 detik.
 - **Notifikasi Telegram** (`admin/pengaturan/telegram.php`): setiap pendaftaran online baru (siswa baru maupun siswa lama, status `menunggu_pembayaran`) dikirim otomatis ke chat Telegram admin melalui Bot API (`app/telegram.php`). Bot aktif: **@bimbelrec_bot**; token diatur di `app/config.php` (`TELEGRAM_BOT_TOKEN`), daftar chat ID tujuan & sakelar aktif/nonaktif diatur dari menu **Notifikasi Telegram** (deteksi chat lewat `getUpdates` setelah mengirim `/start` ke bot, tambah chat, dan kirim pesan uji). Kegagalan Telegram tidak membatalkan pendaftaran.
 - **Dashboard**: jumlah pendaftaran menunggu pembayaran, siswa aktif, total pembayaran terverifikasi bulan ini, pendaftaran bulan ini, 5 pendaftaran terbaru, aksi cepat.
@@ -147,11 +147,19 @@ Jika user/password MySQL Anda berbeda, sesuaikan `DB_USER` / `DB_PASS` di `app/c
 1. Buka `http://localhost/bimbel-rec/setup.php`.
 2. Isi **Nama Lengkap**, **Username** (huruf kecil, angka, titik, garis bawah; 3–50 karakter), **Password** (minimal 8 karakter), dan ulangi password.
 3. Setelah berhasil, **hapus file `setup.php`** dari folder proyek.
-   > `setup.php` menolak dijalankan bila sudah ada akun admin. Password admin disimpan sebagai MD5 (32 karakter hex) di kolom `admin.password_hash`. Bila Anda lupa password atau ingin mengubahnya, edit langsung di database:
-   > ```sql
-   > UPDATE admin SET password_hash = MD5('passwordbaru') WHERE username = 'admin';
+   > `setup.php` menolak dijalankan bila sudah ada akun admin. Password admin disimpan sebagai hash **bcrypt** (`password_hash(..., PASSWORD_BCRYPT)`, panjang 60 karakter berawalan `$2y$`) di kolom `admin.password_hash`.
+   >
+   > Bila Anda lupa password atau ingin mengganti password admin, buat hash bcrypt baru lewat PHP:
+   > ```powershell
+   > C:\xampp\php\php.exe -r "echo password_hash('PasswordBaruAnda', PASSWORD_BCRYPT), PHP_EOL;"
    > ```
-   > (Di phpMyAdmin: menu **SQL**, jalankan query tersebut; nilai `password_hash` akan berisi 32 karakter hex sehingga tidak lagi terlihat sebagai teks biasa.)
+   > Salin hash yang tercetak (contoh `$2y$10$...`), lalu jalankan di phpMyAdmin (menu **SQL**) atau MySQL:
+   > ```sql
+   > UPDATE admin SET password_hash = '$2y$10$ganti_dengan_hash_bcrypt_anda' WHERE username = 'admin';
+   > ```
+   > Cara yang sama berlaku untuk akun `admin2` / `adminrec` (ganti `username`). Password asli tidak pernah disimpan di database, hanya hash bcrypt-nya.
+   >
+   > Atau jika masih tahu password lama dan database sudah menyimpan hash MD5 (versi sebelumnya), cukup login sekali — hash otomatis di-upgrade ke bcrypt.
 
 ### 5.5 (Opsional) Impor data demo
 Untuk keperluan demonstrasi/sidang, impor `sql/seed_demo.sql` **setelah** langkah 5.4 (karena data demo memakai `id_admin = 1`):
@@ -189,7 +197,7 @@ File `app/config.php`:
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | `127.0.0.1`, `3306`, `bimbel_rec`, `root`, kosong | Koneksi database. |
 | `BASE_URL` | terdeteksi otomatis | Dihitung dari `DOCUMENT_ROOT` dan lokasi proyek, sehingga aman bila folder diganti nama. |
 | `UPLOAD_MAX_BYTES` | 2 MB | Batas ukuran gambar QR. |
-| `LOGIN_MAX_ATTEMPT` / `LOGIN_WINDOW_MIN` | 5 / 15 menit | Batas gagal login per IP. |
+| `LOGIN_MAX_ATTEMPT` / `LOGIN_WINDOW_MIN` | 5 / 15 menit | Batas gagal login per IP (aktif karena `LOGIN_THROTTLE_ENABLED = true`). |
 | `DAFTAR_MAX_ATTEMPT` / `DAFTAR_WINDOW_MIN` | 5 / 60 menit | Batas kiriman formulir pendaftaran online per IP. |
 | `TELEGRAM_BOT_TOKEN` | token bot dari @BotFather (bisa lewat env `TELEGRAM_BOT_TOKEN` atau `app/config.local.php`) | Token bot Telegram; kosongkan untuk menonaktifkan integrasi. Chat ID tujuan (kunci `telegram_chat_ids`) dan sakelar `telegram_notif_aktif` diatur dari menu **Notifikasi Telegram**. |
 | `TELEGRAM_API_TIMEOUT` | 8 detik | Batas waktu request ke Bot API Telegram. |
@@ -236,7 +244,7 @@ Folder `uploads/` harus dapat ditulis oleh PHP (default XAMPP sudah bisa). Folde
 - Semua query memakai **PDO prepared statements**; tidak ada SQL di file view.
 - Semua output di-escape dengan `htmlspecialchars` (`e()`).
 - Semua form POST (publik & admin) memakai **token CSRF**; token salah → HTTP 419 dengan halaman error yang ramah.
-- Password admin disimpan sebagai hash **MD5** (32 karakter hex) di `admin.password_hash` dan diverifikasi dengan `admin_password_verify()` (`md5()` + `hash_equals()`), sehingga dapat diedit langsung di database dengan `MD5('passwordbaru')`. Hash bcrypt lama tetap dikenali dan otomatis di-upgrade ke MD5 saat login berhasil. Catatan: MD5 dipilih atas kebutuhan kemudahan edit database; untuk produksi yang menghadap internet publik sebaiknya gunakan `password_hash()`.
+- Password admin disimpan sebagai hash **bcrypt** di `admin.password_hash` dan diverifikasi dengan `admin_password_verify()` (`password_verify()`). Hash dibuat dengan `password_hash($password, PASSWORD_BCRYPT)` melalui `admin_password_hash()` (dipakai `setup.php` / `admin_create()`). Hash MD5 lama (32 karakter hex) tetap dikenali agar akun lama tidak terkunci, lalu otomatis di-upgrade ke bcrypt saat login berhasil. Untuk mengganti password, buat hash bcrypt baru dengan perintah di bagian 5.4 lalu `UPDATE admin SET password_hash = '<hash>' WHERE username = '...';`.
 - Setiap halaman admin memanggil `require_admin()`; sesi di-regenerasi saat login, cookie sesi `httponly` + `samesite=Lax`.
 - Login dibatasi per IP (5 kali gagal / 15 menit); pendaftaran online & cek kode juga dibatasi per IP.
 - Unggah QR divalidasi ekstensi, MIME/gambar sebenarnya, dan ukuran maks. 2 MB; nama berkas diacak.
@@ -265,6 +273,6 @@ Folder `uploads/` harus dapat ditulis oleh PHP (default XAMPP sudah bisa). Folde
 | Gambar QR gagal diunggah | Pastikan format JPG/PNG, ukuran ≤ 2 MB, dan folder `uploads/` dapat ditulis. |
 | Halaman sukses tidak menampilkan QR/rekening | Isi data bank dan unggah QR di menu **Pengaturan**. |
 | Notifikasi Telegram tidak masuk | Pastikan token bot di `app/config.php` / `app/config.local.php` / env `TELEGRAM_BOT_TOKEN` benar, sudah mengirim `/start` ke @bimbelrec_bot, chat ID ditambahkan lewat **Notifikasi Telegram** → **Deteksi Chat ID**, sakelar aktif, dan server terhubung internet. Klik **Kirim Pesan Uji** untuk melihat pesan galat dari Telegram. |
-| Login selalu gagal | Periksa username/password; tunggu 15 menit bila terkena batas percobaan, atau set ulang `admin.password_hash` di database dengan `MD5('passwordbaru')`. |
+| Login selalu gagal | Periksa username/password; tunggu 15 menit bila terkena batas percobaan gagal (5 kali / 15 menit per IP). Bila perlu, set ulang `admin.password_hash` dengan hash bcrypt baru (lihat bagian 5.4). |
 | Laporan bulan ini kosong setelah impor data demo | Data demo memakai tanggal saat seed dijalankan; impor ulang seed pada database bersih bila perlu. |
 | `setup.php` menolak dijalankan | Sudah ada akun admin (setup hanya sekali). Login langsung atau kosongkan tabel `admin` bila ingin mengulang. |

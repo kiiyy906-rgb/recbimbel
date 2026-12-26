@@ -96,9 +96,9 @@ Alur pendaftaran online:
 
 | Halaman / Aksi | File | Keterangan |
 |---|---|---|
-| Login | `admin/login.php` | Form username + password; verifikasi MD5 (`admin_password_verify()` — `password_hash` 32 hex, hash bcrypt lama dikenali & di-upgrade ke MD5 saat login berhasil); `session_regenerate_id()`; batas 5 percobaan gagal per 15 menit per IP; mencatat `last_login` dan log `login` / `login_gagal` |
+| Login | `admin/login.php` | Form username + password; verifikasi bcrypt (`admin_password_verify()` → `password_verify()`, hash MD5 lama dikenali & di-upgrade ke bcrypt saat login berhasil); `session_regenerate_id()`; batas 5 percobaan gagal per 15 menit per IP (`LOGIN_THROTTLE_ENABLED = true`); mencatat `last_login` dan log `login` / `login_gagal` |
 | Logout | `admin/logout.php` | POST + CSRF; menghapus sesi; mencatat log `logout` |
-| Setup admin pertama | `setup.php` | Hanya berjalan bila tabel `admin` kosong; membuat admin dengan hash MD5 (`md5()`); mencatat log `setup_admin`; menampilkan pesan agar file dihapus |
+| Setup admin pertama | `setup.php` | Hanya berjalan bila tabel `admin` kosong; membuat admin dengan hash bcrypt (`password_hash(..., PASSWORD_BCRYPT)`); mencatat log `setup_admin`; menampilkan pesan agar file dihapus |
 | Proteksi halaman | `app/auth.php` (`require_admin()`) | Dipanggil di baris awal setiap halaman admin; bila belum login → redirect ke `admin/login.php` dengan pesan "Silakan login terlebih dahulu." |
 
 Seluruh halaman di bawah folder `admin/` (kecuali `login.php`, `logout.php`, dan endpoint `ajax/cek_siswa.php` yang juga mensyaratkan login) memerlukan sesi admin.

@@ -34,7 +34,7 @@ CREATE TABLE admin (
   id_admin       INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nama           VARCHAR(100) NOT NULL,
   username       VARCHAR(50)  NOT NULL,
-  password_hash  VARCHAR(255) NOT NULL COMMENT 'Hash password admin: MD5 32 hex (bisa diedit via MD5(''...'')), hash bcrypt lama tetap didukung',
+  password_hash  VARCHAR(255) NOT NULL COMMENT 'Hash password admin: bcrypt dari password_hash(); hash MD5 lama dikenali & di-upgrade otomatis saat login',
   aktif          TINYINT(1)   NOT NULL DEFAULT 1,
   last_login     DATETIME     NULL,
   created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

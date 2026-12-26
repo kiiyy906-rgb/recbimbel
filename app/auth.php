@@ -17,20 +17,23 @@ function require_admin(): void
 }
 
 /**
- * Hash password admin memakai MD5 agar kolom admin.password_hash mudah
- * diedit langsung di database, contoh:
- *   UPDATE admin SET password_hash = MD5('passwordbaru') WHERE username = 'admin';
+ * Hash password admin memakai bcrypt (password_hash dengan PASSWORD_BCRYPT).
+ * Kolom admin.password_hash menyimpan hash bcrypt (awalan $2y$...).
+ * Untuk mengganti password, buat hash baru lewat PHP:
+ *   php -r "echo password_hash('passwordbaru', PASSWORD_BCRYPT), PHP_EOL;"
+ * lalu simpan hasilnya ke kolom password_hash.
  */
 function admin_password_hash(string $password): string
 {
-    return md5($password);
+    return password_hash($password, PASSWORD_BCRYPT);
 }
 
 /**
  * Verifikasi password terhadap admin.password_hash.
- * - MD5 (32 karakter hex) → dibandingkan dengan md5(password).
- * - Hash lama dari password_hash() (bcrypt/argon) → tetap dikenali (legacy),
- *   lalu di-upgrade ke MD5 saat login berhasil oleh attempt_login().
+ * - Hash bcrypt (atau algoritma password_hash() lain) → password_verify().
+ * - Hash MD5 lama (32 karakter heksadesimal) → tetap dikenali agar akun
+ *   dari versi sebelumnya dapat login, lalu di-upgrade otomatis ke bcrypt
+ *   oleh attempt_login() saat login berhasil.
  */
 function admin_password_verify(string $password, string $hash): bool
 {
@@ -76,9 +79,10 @@ function attempt_login(string $username, string $password): array
         return [false, 'Akun admin ini sedang dinonaktifkan.'];
     }
 
-    // Hash lama (bukan MD5 32 hex) di-upgrade otomatis ke MD5 agar konsisten
-    // dan dapat diedit langsung di database.
-    if (!preg_match('/^[a-f0-9]{32}$/i', trim($hashTersimpan))) {
+    // Hash MD5 legacy (32 hex) atau bcrypt dengan cost lama di-upgrade otomatis
+    // ke bcrypt terbaru saat login berhasil.
+    $hashTrim = trim($hashTersimpan);
+    if (preg_match('/^[a-f0-9]{32}$/i', $hashTrim) || password_needs_rehash($hashTrim, PASSWORD_BCRYPT)) {
         $upgrade = db()->prepare('UPDATE admin SET password_hash = :hash WHERE id_admin = :id');
         $upgrade->execute([
             ':hash' => admin_password_hash($password),

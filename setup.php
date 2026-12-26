@@ -76,9 +76,9 @@ if (!$sudahAda && is_post()) {
                     <div class="alert alert-warning mb-3">
                         <h6 class="alert-heading"><i class="bi bi-shield-exclamation me-1"></i> Setup tidak tersedia</h6>
                         <p class="mb-0 small">Sudah ada akun admin di database. Skrip setup hanya boleh dijalankan sekali.
-                            Jika Anda lupa password, ubah kolom <code>password_hash</code> di database menjadi
-                            <code>MD5('passwordbaru')</code>, misalnya:
-                            <code>UPDATE admin SET password_hash = MD5('passwordbaru') WHERE username = 'admin';</code></p>
+                            Jika Anda lupa password, buat hash bcrypt baru dengan perintah
+                            <code>php -r "echo password_hash('passwordbaru', PASSWORD_BCRYPT);"</code>,
+                            lalu jalankan <code>UPDATE admin SET password_hash = '&lt;hash-bcrypt&gt;' WHERE username = 'admin';</code></p>
                     </div>
                     <a href="<?= e(admin_url('login.php')) ?>" class="btn btn-outline-brand w-100">Ke Halaman Login</a>
                 <?php else: ?>

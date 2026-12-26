@@ -77,9 +77,8 @@ define('TELEGRAM_API_TIMEOUT', 8); // batas waktu request ke Telegram (detik)
 // Batas keamanan
 define('LOGIN_MAX_ATTEMPT', 5);      // gagal login per IP
 define('LOGIN_WINDOW_MIN', 15);      // dalam menit
-// SEMENTARA NONAKTIF: true = batasi percobaan login gagal, false = tanpa batas.
-// Ubah kembali ke true setelah pengecekan panel Admin selesai.
-define('LOGIN_THROTTLE_ENABLED', false);
+// true = batasi percobaan login gagal per IP (blokir sementara).
+define('LOGIN_THROTTLE_ENABLED', true);
 define('DAFTAR_MAX_ATTEMPT', 5);     // kirim formulir pendaftaran per IP
 define('DAFTAR_WINDOW_MIN', 60);     // dalam menit
 define('PER_PAGE', 10);
