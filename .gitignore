@@ -1,0 +1,32 @@
+# Konfigurasi rahasia lokal (token bot Telegram, kredensial khusus)
+app/config.local.php
+.env
+
+# Data runtime / unggahan pengguna (gambar QR hasil unggah admin)
+uploads/*
+!uploads/.htaccess
+!uploads/index.html
+
+# Berkas pribadi / skripsi / dokumen tugas
+Skripsi*
+Bahan Prompt*
+*.rtf.doc
+*.docx
+
+# Log dan berkas sementara
+*.log
+error_log
+*.tmp
+*.bak
+~$*
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Arsip
+*.zip
