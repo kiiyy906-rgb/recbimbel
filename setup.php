@@ -50,6 +50,8 @@ if (!$sudahAda && is_post()) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Setup Admin &middot; <?= e(APP_SHORT) ?></title>
+    <link rel="icon" type="image/png" sizes="64x64" href="<?= e(asset('img/favicon.png')) ?>">
+    <link rel="alternate icon" href="<?= e(asset('img/favicon.ico')) ?>">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
@@ -58,7 +60,7 @@ if (!$sudahAda && is_post()) {
 <div class="container">
     <div class="auth-card" style="max-width:520px;">
         <div class="auth-brand">
-            <span class="brand-mark">REC</span>
+            <img class="brand-logo" src="<?= e(asset('img/logo-rec.jpg')) ?>" alt="Logo Bimbel REC" width="56" height="56">
             <h1>Setup Admin Pertama</h1>
             <p>Skrip sekali pakai. Hapus <code>setup.php</code> setelah selesai.</p>
         </div>

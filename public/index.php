@@ -84,7 +84,7 @@ require VIEW_PATH . '/public_header.php';
                             <div class="price"><?= rupiah($biayaBaru) ?></div>
                             <div class="hero-card-sub">Siswa baru &middot; siswa lama <?= rupiah($biayaLama) ?></div>
                         </div>
-                        <span class="hero-card-mark" aria-hidden="true">REC</span>
+                        <img class="hero-card-logo" src="<?= e(asset('img/logo-rec.jpg')) ?>" alt="Logo Bimbel REC" width="58" height="58" decoding="async">
                     </div>
                     <hr>
                     <div class="row g-3">

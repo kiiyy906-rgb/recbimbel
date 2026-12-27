@@ -31,6 +31,7 @@ if (!$isPendaftaran && $b['id_riwayat']) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Kuitansi <?= e($b['no_kuitansi']) ?> &middot; <?= e(APP_SHORT) ?></title>
+    <link rel="icon" type="image/png" sizes="64x64" href="<?= e(asset('img/favicon.png')) ?>">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
@@ -49,7 +50,7 @@ if (!$isPendaftaran && $b['id_riwayat']) {
     <div class="kuitansi" style="max-width:800px;">
         <div class="kuitansi-head d-flex justify-content-between align-items-start gap-3 flex-wrap">
             <div class="d-flex align-items-center gap-2">
-                <span class="brand-mark">REC</span>
+                <img class="brand-logo" src="<?= e(asset('img/logo-rec.jpg')) ?>" alt="" width="42" height="42">
                 <div>
                     <div class="fw-bold"><?= e($pengaturan['nama_bimbel'] ?? APP_SHORT) ?></div>
                     <div class="small text-muted" style="max-width:360px;"><?= e($pengaturan['alamat'] ?? '') ?></div>

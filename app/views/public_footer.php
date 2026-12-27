@@ -4,7 +4,7 @@
         <div class="row g-4 g-lg-5">
             <div class="col-lg-5">
                 <div class="d-flex align-items-center gap-2 mb-3">
-                    <span class="brand-mark" aria-hidden="true">REC</span>
+                    <img class="brand-logo" src="<?= e(asset('img/logo-rec.jpg')) ?>" alt="" width="46" height="46" decoding="async">
                     <span class="brand-text text-white">
                         <strong>Bimbel REC</strong>
                         <small>Rina English Course</small>

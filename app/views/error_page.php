@@ -9,6 +9,7 @@ $pesan = $pesan ?? 'Permintaan tidak dapat diproses.';
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($judul) ?> &middot; <?= e(APP_SHORT) ?></title>
+    <link rel="icon" type="image/png" sizes="64x64" href="<?= e(asset('img/favicon.png')) ?>">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
 </head>

@@ -11,6 +11,8 @@ $halamanAktif = basename($_SERVER['PHP_SELF'] ?? 'index.php');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?> &middot; <?= e($pengaturanNav['nama_bimbel'] ?? APP_SHORT) ?></title>
     <meta name="description" content="Bimbel REC (Rina English Course) - bimbingan belajar Bahasa Inggris dan mata pelajaran umum untuk TK, SD, SMP, SMA, dan Umum.">
+    <link rel="icon" type="image/png" sizes="64x64" href="<?= e(asset('img/favicon.png')) ?>">
+    <link rel="alternate icon" href="<?= e(asset('img/favicon.ico')) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap">
@@ -25,7 +27,7 @@ $halamanAktif = basename($_SERVER['PHP_SELF'] ?? 'index.php');
 <nav class="navbar navbar-expand-lg navbar-public sticky-top" aria-label="Navigasi utama">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="<?= e(public_url('index.php')) ?>">
-            <span class="brand-mark" aria-hidden="true">REC</span>
+            <img class="brand-logo" src="<?= e(asset('img/logo-rec.jpg')) ?>" alt="" width="46" height="46" decoding="async">
             <span class="brand-text">
                 <strong>Bimbel REC</strong>
                 <small>Rina English Course</small>
