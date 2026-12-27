@@ -65,74 +65,106 @@ $namaProgramSemua = implode(', ', array_column($programPendaftaran, 'nama_progra
 $punyaPaket = $pendaftaran !== null && ($jumlahProgram > 0 || !empty($pendaftaran['id_program']));
 $totalTagihan = $pendaftaran !== null ? pendaftaran_total_awal($pendaftaran) : 0.0;
 $biayaPaket = $pendaftaran !== null ? pendaftaran_tagihan_paket($pendaftaran) : 0.0;
+
+$heroState = '';
+$heroTitle = 'Cek Status Pendaftaran';
+$heroSub = 'Masukkan nomor pendaftaran dan no HP wali untuk menampilkan kembali nomor pendaftaran serta instruksi pembayaran Anda.';
+if ($pendaftaran !== null) {
+    if ($pendaftaran['status'] === 'menunggu_pembayaran') {
+        $heroTitle = 'Pendaftaran Berhasil Dikirim';
+        $heroSub = 'Simpan nomor pendaftaran Anda, lalu selesaikan pembayaran sesuai instruksi di bawah ini.';
+        $heroState = 'is-success';
+    } elseif ($pendaftaran['status'] === 'terverifikasi') {
+        $heroTitle = 'Pendaftaran Sudah Terverifikasi';
+        $heroSub = 'Pembayaran Anda telah diterima dan dikonfirmasi admin. Simpan halaman ini sebagai bukti pendaftaran.';
+        $heroState = 'is-success';
+    } else {
+        $heroTitle = 'Pendaftaran Dibatalkan';
+        $heroSub = 'Silakan hubungi admin untuk informasi lebih lanjut mengenai pendaftaran ini.';
+        $heroState = 'is-cancelled';
+    }
+}
 ?>
 
-<section class="py-4 py-md-5" style="background: linear-gradient(180deg, #e9f3f1 0%, var(--rec-bg) 100%);">
+<section class="page-hero <?= e($heroState) ?>" aria-labelledby="judulStatus">
+    <div class="container">
+        <div class="page-hero-inner">
+            <span class="page-hero-eyebrow"><i class="bi bi-receipt" aria-hidden="true"></i> Layanan Pendaftaran</span>
+            <h1 id="judulStatus"><?= e($heroTitle) ?></h1>
+            <p><?= e($heroSub) ?></p>
+        </div>
+    </div>
+</section>
+
+<section class="page-shell" aria-label="Status pendaftaran">
     <div class="container">
         <div class="form-shell">
 
             <?php if ($pendaftaran === null): ?>
                 <!-- ============ FORM PENCARIAN ============ -->
-                <div class="card border-0 shadow-sm" style="border-radius:18px;">
-                    <div class="card-body p-4 p-md-5">
-                        <div class="text-center mb-4">
-                            <div class="display-6 text-brand mb-2"><i class="bi bi-search"></i></div>
-                            <h1 class="h4 fw-bold">Lihat Instruksi Pembayaran</h1>
-                            <p class="text-muted mb-0">
+                <div class="lookup-card">
+                    <div class="lookup-card-body">
+                        <div class="lookup-head">
+                            <div class="lookup-icon" aria-hidden="true"><i class="bi bi-search"></i></div>
+                            <h2>Lihat Instruksi Pembayaran</h2>
+                            <p>
                                 Masukkan nomor pendaftaran dan no HP wali yang digunakan saat mendaftar
                                 untuk menampilkan kembali nomor pendaftaran dan instruksi pembayaran.
                             </p>
                         </div>
                         <?php render_errors($errors); ?>
-                        <form method="post" action="<?= e(public_url('sukses.php')) ?>" class="mx-auto" style="max-width:480px;" novalidate>
+                        <form method="post" action="<?= e(public_url('sukses.php')) ?>" class="lookup-form" novalidate>
                             <?= csrf_field() ?>
                             <input type="hidden" name="aksi" value="cari">
                             <div class="mb-3">
                                 <label for="no_pendaftaran" class="form-label required">Nomor Pendaftaran</label>
                                 <input type="text" class="form-control text-uppercase" id="no_pendaftaran" name="no_pendaftaran"
-                                       placeholder="REC-202612-0001" maxlength="25" value="<?= e(post('no_pendaftaran')) ?>" required>
+                                       placeholder="REC-202612-0001" maxlength="25" value="<?= e(post('no_pendaftaran')) ?>" autocomplete="off" required>
                             </div>
                             <div class="mb-4">
                                 <label for="no_hp_wali" class="form-label required">No HP Wali</label>
                                 <input type="tel" class="form-control" id="no_hp_wali" name="no_hp_wali"
-                                       placeholder="08xxxxxxxxxx" maxlength="20" value="<?= e(post('no_hp_wali')) ?>" required>
+                                       placeholder="08xxxxxxxxxx" maxlength="20" value="<?= e(post('no_hp_wali')) ?>" inputmode="tel" autocomplete="tel" required>
                             </div>
-                            <button type="submit" class="btn btn-brand w-100"><i class="bi bi-search me-1"></i> Tampilkan</button>
+                            <button type="submit" class="btn btn-brand w-100"><i class="bi bi-search me-1" aria-hidden="true"></i> Tampilkan</button>
                         </form>
-                        <div class="text-center mt-4">
-                            <a href="<?= e(public_url('daftar.php')) ?>" class="small text-brand">Belum mendaftar? Isi formulir pendaftaran</a>
+                        <div class="lookup-tips" aria-label="Tips pencarian">
+                            <span><i class="bi bi-receipt" aria-hidden="true"></i> Nomor pendaftaran ada di halaman sukses</span>
+                            <span><i class="bi bi-shield-check" aria-hidden="true"></i> Gunakan no HP wali yang sama</span>
+                        </div>
+                        <div class="lookup-foot">
+                            <a href="<?= e(public_url('daftar.php')) ?>">Belum mendaftar? Isi formulir pendaftaran</a>
                         </div>
                     </div>
                 </div>
 
-            <?php else: ?>
+            <?php else:
+                $statusIcon = 'bi-hourglass-split';
+                $statusIconClass = 'is-pending';
+                if ($pendaftaran['status'] === 'terverifikasi') {
+                    $statusIcon = 'bi-patch-check-fill';
+                    $statusIconClass = 'is-verified';
+                } elseif ($pendaftaran['status'] !== 'menunggu_pembayaran') {
+                    $statusIcon = 'bi-x-circle';
+                    $statusIconClass = 'is-cancelled';
+                }
+                ?>
                 <!-- ============ HASIL PENDAFTARAN ============ -->
-                <div class="card border-0 shadow-sm mb-4" style="border-radius:18px; overflow:hidden;">
-                    <div class="p-4 text-white text-center" style="background: linear-gradient(135deg, var(--rec-brand), var(--rec-brand-dark));">
-                        <div class="display-6 mb-1"><i class="bi bi-check-circle"></i></div>
-                        <?php if ($pendaftaran['status'] === 'menunggu_pembayaran'): ?>
-                            <h1 class="h4 fw-bold mb-1">Pendaftaran Berhasil Dikirim</h1>
-                            <p class="mb-0 small text-white-50">Simpan nomor pendaftaran Anda, lalu selesaikan pembayaran.</p>
-                        <?php elseif ($pendaftaran['status'] === 'terverifikasi'): ?>
-                            <h1 class="h4 fw-bold mb-1">Pendaftaran Sudah Terverifikasi</h1>
-                            <p class="mb-0 small text-white-50">Pembayaran Anda telah diterima dan dikonfirmasi admin.</p>
-                        <?php else: ?>
-                            <h1 class="h4 fw-bold mb-1">Pendaftaran Dibatalkan</h1>
-                            <p class="mb-0 small text-white-50">Silakan hubungi admin untuk informasi lebih lanjut.</p>
-                        <?php endif; ?>
-                    </div>
-                    <div class="card-body p-4">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="small text-muted">Nomor Pendaftaran</div>
-                                <div class="fs-4 fw-bold text-brand" id="nomorPendaftaran"><?= e($pendaftaran['no_pendaftaran']) ?></div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="small text-muted">Total yang Harus Dibayar Saat Pendaftaran</div>
-                                <div class="fs-4 fw-bold"><?= rupiah($totalTagihan) ?></div>
+                <div class="result-card">
+                    <div class="result-card-head">
+                        <div class="result-id">
+                            <span class="result-status-icon <?= e($statusIconClass) ?>" aria-hidden="true"><i class="bi <?= e($statusIcon) ?>"></i></span>
+                            <div>
+                                <span class="result-label">Nomor Pendaftaran</span>
+                                <div class="result-no" id="nomorPendaftaran"><?= e($pendaftaran['no_pendaftaran']) ?></div>
                             </div>
                         </div>
-                        <hr>
+                        <div class="result-total">
+                            <span>Total dibayar saat pendaftaran</span>
+                            <strong><?= rupiah($totalTagihan) ?></strong>
+                        </div>
+                    </div>
+                    <div class="result-card-body">
                         <dl class="row detail-list mb-0">
                             <div class="col-sm-6">
                                 <dt>Nama Calon Siswa</dt>
@@ -173,35 +205,39 @@ $biayaPaket = $pendaftaran !== null ? pendaftaran_tagihan_paket($pendaftaran) : 
                         </dl>
 
                         <?php if ($punyaPaket): ?>
-                            <hr>
-                            <div class="small fw-semibold text-muted text-uppercase mb-2">Rincian Biaya Pendaftaran</div>
-                            <div class="d-flex justify-content-between small mb-1">
-                                <span>Biaya pendaftaran (<?= $pendaftaran['kategori'] === 'baru' ? 'siswa baru' : 'siswa lama' ?>)</span>
-                                <span><?= rupiah($pendaftaran['biaya']) ?></span>
-                            </div>
-                            <?php if ($biayaPaket > 0): ?>
-                                <div class="d-flex justify-content-between small mb-1">
-                                    <span>Biaya paket <?= e((string) $pendaftaran['paket']) ?> (<?= e((string) $pendaftaran['jenis_kelas']) ?><?= $jumlahProgram > 1 ? ', ' . $jumlahProgram . ' program tanpa biaya tambahan' : '' ?>)</span>
-                                    <span><?= rupiah($biayaPaket) ?></span>
+                            <div class="result-section-label">Rincian Biaya Pendaftaran</div>
+                            <div class="biaya-list">
+                                <div class="biaya-line">
+                                    <span>Biaya pendaftaran (<?= $pendaftaran['kategori'] === 'baru' ? 'siswa baru' : 'siswa lama' ?>)</span>
+                                    <span><?= rupiah($pendaftaran['biaya']) ?></span>
                                 </div>
-                            <?php else: ?>
-                                <div class="d-flex justify-content-between small mb-1 text-muted">
-                                    <span>Biaya paket harian (<?= e((string) $pendaftaran['jenis_kelas']) ?><?= $jumlahProgram > 1 ? ', ' . $jumlahProgram . ' program' : '' ?>)</span>
-                                    <span><?= rupiah($pendaftaran['tarif']) ?> / pertemuan, dibayar saat datang</span>
+                                <?php if ($biayaPaket > 0): ?>
+                                    <div class="biaya-line">
+                                        <span>Biaya paket <?= e((string) $pendaftaran['paket']) ?> (<?= e((string) $pendaftaran['jenis_kelas']) ?><?= $jumlahProgram > 1 ? ', ' . $jumlahProgram . ' program tanpa biaya tambahan' : '' ?>)</span>
+                                        <span><?= rupiah($biayaPaket) ?></span>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="biaya-line is-muted">
+                                        <span>Biaya paket harian (<?= e((string) $pendaftaran['jenis_kelas']) ?><?= $jumlahProgram > 1 ? ', ' . $jumlahProgram . ' program' : '' ?>)</span>
+                                        <span><?= rupiah($pendaftaran['tarif']) ?> / pertemuan, dibayar saat datang</span>
+                                    </div>
+                                <?php endif; ?>
+                                <div class="biaya-total">
+                                    <span>Total dibayar saat pendaftaran</span>
+                                    <strong><?= rupiah($totalTagihan) ?></strong>
                                 </div>
-                            <?php endif; ?>
-                            <div class="d-flex justify-content-between fw-bold border-top pt-2 mt-2">
-                                <span>Total dibayar saat pendaftaran</span>
-                                <span class="text-brand"><?= rupiah($totalTagihan) ?></span>
                             </div>
                         <?php endif; ?>
                     </div>
                 </div>
 
                 <?php if ($pendaftaran['status'] === 'menunggu_pembayaran'): ?>
-                <div class="card border-0 shadow-sm mb-4" style="border-radius:18px;">
-                    <div class="card-body p-4">
-                        <h2 class="h5 fw-bold mb-3"><i class="bi bi-credit-card me-1 text-brand"></i> Instruksi Pembayaran</h2>
+                <div class="payment-card">
+                    <div class="payment-card-head">
+                        <span class="pay-icon" aria-hidden="true"><i class="bi bi-credit-card"></i></span>
+                        <h2>Instruksi Pembayaran</h2>
+                    </div>
+                    <div class="payment-card-body">
 
                         <ol class="step-list">
                             <li>Bayar tepat sebesar <strong><?= rupiah($totalTagihan) ?></strong> sesuai petunjuk di bawah.</li>
@@ -323,10 +359,10 @@ $biayaPaket = $pendaftaran !== null ? pendaftaran_tagihan_paket($pendaftaran) : 
                     </div>
                 <?php endif; ?>
 
-                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                <div class="d-flex flex-wrap gap-2 justify-content-center result-actions">
                     <?php if ($pendaftaran['status'] === 'menunggu_pembayaran'): ?>
                         <button type="button" class="btn btn-brand" onclick="window.print()">
-                            <i class="bi bi-printer me-1"></i> Cetak Instruksi
+                            <i class="bi bi-printer me-1" aria-hidden="true"></i> Cetak Instruksi
                         </button>
                     <?php endif; ?>
                     <a href="<?= e(public_url('index.php')) ?>" class="btn btn-outline-secondary">Kembali ke Beranda</a>

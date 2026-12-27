@@ -465,4 +465,60 @@
         });
         window.addEventListener('focus', pollNotif);
     }
+
+    // Login admin: fokus ke ringkasan error agar langsung terbaca pengguna.
+    var authAlert = document.querySelector('[data-auth-alert]');
+    if (authAlert) {
+        authAlert.focus();
+    }
+
+    // Login admin: tombol tampilkan/sembunyikan password (paste tetap diizinkan).
+    document.querySelectorAll('[data-password-toggle]').forEach(function (btn) {
+        var input = document.querySelector(btn.getAttribute('data-password-toggle') || '');
+        if (!input) {
+            return;
+        }
+        btn.addEventListener('click', function () {
+            var tampil = input.type === 'password';
+            input.type = tampil ? 'text' : 'password';
+            btn.setAttribute('aria-pressed', tampil ? 'true' : 'false');
+            btn.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Tampilkan password');
+            var icon = btn.querySelector('i');
+            if (icon) {
+                icon.className = tampil ? 'bi bi-eye-slash' : 'bi bi-eye';
+            }
+            input.focus();
+        });
+    });
+
+    // Login admin: cegah klik ganda dan tampilkan status memeriksa.
+    var resetAuthSubmit = function (form) {
+        var btn = form.querySelector('[data-auth-submit]');
+        if (!btn) {
+            return;
+        }
+        btn.disabled = false;
+        var label = btn.querySelector('.auth-submit-label');
+        var loading = btn.querySelector('.auth-submit-loading');
+        if (label) { label.classList.remove('d-none'); }
+        if (loading) { loading.classList.add('d-none'); }
+    };
+    document.querySelectorAll('[data-auth-form]').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            var btn = form.querySelector('[data-auth-submit]');
+            if (!btn) {
+                return;
+            }
+            btn.disabled = true;
+            var label = btn.querySelector('.auth-submit-label');
+            var loading = btn.querySelector('.auth-submit-loading');
+            if (label) { label.classList.add('d-none'); }
+            if (loading) { loading.classList.remove('d-none'); }
+        });
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                resetAuthSubmit(form);
+            }
+        });
+    });
 })();

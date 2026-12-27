@@ -7,6 +7,7 @@ if (admin_user() !== null) {
 
 $errors = [];
 $username = '';
+$flashes = [];
 
 if (is_post()) {
     require_csrf();
@@ -19,8 +20,13 @@ if (is_post()) {
         redirect(admin_url('index.php'));
     }
     $errors[] = $pesan;
+} else {
+    // Tampilkan pesan dari redirect sebelumnya (mis. "Silakan login terlebih dahulu").
+    $flashes = flashes();
 }
 
+$hasError = $errors !== [];
+$deskripsiError = $hasError ? ' aria-describedby="loginAlert"' : '';
 $pageTitle = 'Login Admin';
 ?>
 <!doctype html>
@@ -29,56 +35,131 @@ $pageTitle = 'Login Admin';
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login Admin &middot; <?= e(APP_SHORT) ?></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Fira+Sans:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
 </head>
-<body class="auth-page">
-<div class="container">
-    <div class="auth-card">
-        <div class="auth-brand">
-            <span class="brand-mark">REC</span>
-            <h1>Panel Admin Bimbel REC</h1>
-            <p>Masuk untuk mengelola pendaftaran, siswa, dan pembayaran.</p>
+<body class="auth-page auth-page-split">
+<div class="auth-shell">
+    <aside class="auth-aside" aria-label="Tentang Bimbel REC">
+        <a class="auth-aside-brand" href="<?= e(public_url('index.php')) ?>">
+            <span class="brand-mark" aria-hidden="true">REC</span>
+            <span class="brand-text">
+                <strong>Bimbel REC</strong>
+                <small>Panel Admin</small>
+            </span>
+        </a>
+
+        <div class="auth-aside-body">
+            <span class="auth-eyebrow">Sistem Informasi Manajemen</span>
+            <h1>Kelola operasional bimbel dengan rapi.</h1>
+            <p>Satu tempat untuk pendaftaran, siswa, program, pembayaran, dan laporan Rina English Course.</p>
+            <ul class="auth-points">
+                <li>
+                    <span class="auth-point-icon" aria-hidden="true"><i class="bi bi-clipboard-check"></i></span>
+                    <div>
+                        <strong>Pendaftaran &amp; pembayaran</strong>
+                        <span>Verifikasi pendaftaran dan catat pembayaran.</span>
+                    </div>
+                </li>
+                <li>
+                    <span class="auth-point-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+                    <div>
+                        <strong>Data siswa &amp; program</strong>
+                        <span>Kelola siswa, pengajar, kelas, dan program belajar.</span>
+                    </div>
+                </li>
+                <li>
+                    <span class="auth-point-icon" aria-hidden="true"><i class="bi bi-bar-chart"></i></span>
+                    <div>
+                        <strong>Laporan &amp; kuitansi</strong>
+                        <span>Pantau rekap pendaftaran dan pembayaran secara berkala.</span>
+                    </div>
+                </li>
+            </ul>
         </div>
 
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-                <?php foreach ($errors as $err): ?>
-                    <div class="alert alert-danger py-2 small"><?= e($err) ?></div>
-                <?php endforeach; ?>
+        <div class="auth-aside-foot">
+            &copy; <?= date('Y') ?> <?= e(APP_LEMBAGA) ?>
+        </div>
+    </aside>
 
-                <form method="post" action="<?= e(admin_url('login.php')) ?>" autocomplete="off" novalidate>
-                    <?= csrf_field() ?>
-                    <div class="mb-3">
-                        <label for="username" class="form-label required">Username</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white"><i class="bi bi-person"></i></span>
-                            <input type="text" class="form-control" id="username" name="username"
-                                   value="<?= e($username) ?>" maxlength="50" required autofocus>
-                        </div>
+    <main class="auth-main">
+        <div class="auth-panel">
+            <h2 class="auth-title">Masuk ke akun admin</h2>
+            <p class="auth-sub">Gunakan username dan password akun admin Anda.</p>
+
+            <?php foreach ($flashes as $flash): ?>
+                <?php
+                $flashType = $flash['type'] ?? 'info';
+                $alertClass = $flashType === 'success' ? 'alert-success' : ($flashType === 'danger' ? 'alert-danger' : 'alert-warning');
+                $flashIcon = $flashType === 'success' ? 'bi-check-circle-fill' : 'bi-info-circle-fill';
+                ?>
+                <div class="alert <?= e($alertClass) ?> auth-alert" role="status">
+                    <i class="bi <?= e($flashIcon) ?> auth-alert-icon" aria-hidden="true"></i>
+                    <div><?= e($flash['message'] ?? '') ?></div>
+                </div>
+            <?php endforeach; ?>
+
+            <?php if ($errors): ?>
+                <div class="alert alert-danger auth-alert" id="loginAlert" role="alert" tabindex="-1"
+                     data-auth-alert>
+                    <i class="bi bi-exclamation-triangle-fill auth-alert-icon" aria-hidden="true"></i>
+                    <div>
+                        <strong>Login gagal.</strong>
+                        <?php foreach ($errors as $err): ?>
+                            <span class="d-block"><?= e($err) ?></span>
+                        <?php endforeach; ?>
                     </div>
-                    <div class="mb-4">
-                        <label for="password" class="form-label required">Password</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
-                            <input type="password" class="form-control" id="password" name="password" required>
-                        </div>
+                </div>
+            <?php endif; ?>
+
+            <form method="post" action="<?= e(admin_url('login.php')) ?>" class="auth-form" data-auth-form>
+                <?= csrf_field() ?>
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <div class="input-group auth-input-group">
+                        <span class="input-group-text" aria-hidden="true"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control" id="username" name="username"
+                               value="<?= e($username) ?>" maxlength="50" required
+                               autocomplete="username" autocapitalize="none" spellcheck="false"
+                               <?= $hasError ? 'aria-invalid="true"' . $deskripsiError : 'autofocus' ?>>
                     </div>
-                    <button type="submit" class="btn btn-brand w-100 py-2">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
-                    </button>
-                </form>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-group auth-input-group">
+                        <span class="input-group-text" aria-hidden="true"><i class="bi bi-lock"></i></span>
+                        <input type="password" class="form-control" id="password" name="password"
+                               required autocomplete="current-password"
+                               <?= $hasError ? 'aria-invalid="true"' . $deskripsiError : '' ?>>
+                        <button class="btn auth-toggle" type="button" data-password-toggle="#password"
+                                aria-label="Tampilkan password" aria-pressed="false">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-brand w-100 auth-submit" data-auth-submit>
+                    <span class="auth-submit-label"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i> Masuk</span>
+                    <span class="auth-submit-loading d-none"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Memeriksa...</span>
+                </button>
+            </form>
+
+            <div class="auth-note">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                <span>Demi keamanan, login dikunci sementara setelah <strong>5 kali</strong> percobaan gagal dalam 15 menit. Hubungi pengelola sistem jika lupa password.</span>
             </div>
-        </div>
 
-        <div class="text-center mt-3">
-            <a href="<?= e(public_url('index.php')) ?>" class="text-muted small">
-                <i class="bi bi-arrow-left"></i> Kembali ke situs publik
+            <a href="<?= e(public_url('index.php')) ?>" class="auth-back">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali ke situs publik
             </a>
         </div>
-    </div>
+    </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?= e(asset('js/app.js')) ?>"></script>
 </body>
 </html>

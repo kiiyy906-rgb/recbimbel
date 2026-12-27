@@ -244,21 +244,41 @@ $pageTitle = 'Pendaftaran Online';
 require VIEW_PATH . '/public_header.php';
 ?>
 
-<section class="py-4 py-md-5" style="background: linear-gradient(180deg, #e9f3f1 0%, var(--rec-bg) 100%);">
+<section class="page-hero" aria-labelledby="judulDaftar">
+    <div class="container">
+        <div class="page-hero-inner">
+            <span class="page-hero-eyebrow"><i class="bi bi-pencil-square" aria-hidden="true"></i> Pendaftaran Online</span>
+            <h1 id="judulDaftar">Formulir Pendaftaran Siswa Baru &amp; Lama</h1>
+            <p>Isi data calon siswa dan pilih paket belajar. Setelah dikirim, Anda akan mendapatkan nomor pendaftaran beserta instruksi pembayaran.</p>
+            <ol class="page-hero-steps" aria-label="Tahapan pendaftaran">
+                <li><span aria-hidden="true">1</span> Kategori</li>
+                <li><span aria-hidden="true">2</span> Data Siswa</li>
+                <li><span aria-hidden="true">3</span> Paket Belajar</li>
+                <li><span aria-hidden="true">4</span> Kirim</li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<section class="page-shell" aria-label="Formulir pendaftaran">
     <div class="container">
         <div class="form-shell">
-            <div class="card form-card border-0 shadow-sm">
+            <div class="card form-card border-0">
                 <div class="form-card-head">
-                    <h1><i class="bi bi-pencil-square me-2"></i>Formulir Pendaftaran Online</h1>
-                    <p>
+                    <div>
+                        <h2><i class="bi bi-ui-checks" aria-hidden="true"></i> Lengkapi Formulir Pendaftaran</h2>
+                        <p>Kolom bertanda <span class="req-mark" aria-hidden="true">*</span> wajib diisi. Data Anda disimpan aman.</p>
+                    </div>
+                    <span class="form-card-meta">
+                        <i class="bi bi-calendar-check" aria-hidden="true"></i>
                         <?php if ($periodeAktif): ?>
-                            Periode pendaftaran: <strong><?= e($periodeAktif['tahun_ajaran']) ?> &middot; Semester <?= e($periodeAktif['semester']) ?></strong>
+                            <?= e($periodeAktif['tahun_ajaran']) ?> &middot; Semester <?= e($periodeAktif['semester']) ?>
                         <?php else: ?>
-                            Belum ada periode aktif.
+                            Belum ada periode aktif
                         <?php endif; ?>
-                    </p>
+                    </span>
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body">
                     <?php if ($periodeAktif === null): ?>
                         <div class="alert alert-warning">
                             <i class="bi bi-exclamation-triangle me-1"></i>
@@ -298,8 +318,8 @@ require VIEW_PATH . '/public_header.php';
                         </div>
 
                         <!-- ================= SISWA BARU ================= -->
-                        <div id="blokBaru">
-                            <h2 class="section-title"><i class="bi bi-person-vcard me-1 text-brand"></i> Data Calon Siswa</h2>
+                        <div id="blokBaru" class="form-block">
+                            <h2 class="section-title form-section-title"><i class="bi bi-person-vcard me-1 text-brand"></i> Data Calon Siswa</h2>
                             <div class="row g-3">
                                 <div class="col-md-7">
                                     <label for="nama_lengkap" class="form-label required">Nama Lengkap</label>
@@ -357,8 +377,8 @@ require VIEW_PATH . '/public_header.php';
                         </div>
 
                         <!-- ================= SISWA LAMA ================= -->
-                        <div id="blokLama" hidden>
-                            <h2 class="section-title"><i class="bi bi-arrow-repeat me-1 text-brand"></i> Data Siswa Lama</h2>
+                        <div id="blokLama" class="form-block" hidden>
+                            <h2 class="section-title form-section-title"><i class="bi bi-arrow-repeat me-1 text-brand"></i> Data Siswa Lama</h2>
                             <div class="row g-3">
                                 <div class="col-md-8">
                                     <label for="kode_siswa" class="form-label required">Kode Siswa</label>
@@ -418,14 +438,14 @@ require VIEW_PATH . '/public_header.php';
                         </div>
 
                         <!-- ================= PILIHAN PAKET BELAJAR (SISWA BARU & LAMA) ================= -->
-                        <div class="mt-4" id="blokPaket">
-                            <h2 class="section-title"><i class="bi bi-box-seam me-1 text-brand"></i> Pilihan Paket Belajar</h2>
+                        <div class="form-block" id="blokPaket">
+                            <h2 class="section-title form-section-title"><i class="bi bi-box-seam me-1 text-brand"></i> Pilihan Paket Belajar</h2>
                             <div class="row g-3">
                                 <div class="col-md-5">
                                     <label class="form-label required d-block">Program Belajar
                                         <span class="text-muted fw-normal small">(bisa pilih lebih dari satu)</span>
                                     </label>
-                                    <div class="border rounded p-2" id="programList">
+                                    <div class="program-list" id="programList">
                                         <?php if (!$programList): ?>
                                             <div class="text-muted small">Belum ada program aktif.</div>
                                         <?php endif; ?>
@@ -453,9 +473,9 @@ require VIEW_PATH . '/public_header.php';
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label required d-block">Paket</label>
-                                    <div class="d-flex gap-2 flex-wrap">
+                                    <div class="paket-pick d-flex gap-2 flex-wrap">
                                         <?php foreach (opsi_paket() as $val => $label): ?>
-                                            <div class="form-check form-check-inline border rounded px-3 py-2 mb-0">
+                                            <div class="form-check">
                                                 <input class="form-check-input" type="radio" name="paket" id="paket_<?= e($val) ?>"
                                                        value="<?= e($val) ?>" <?= checked($val, $data['paket']) ?> required>
                                                 <label class="form-check-label" for="paket_<?= e($val) ?>"><?= e($label) ?></label>
@@ -465,7 +485,7 @@ require VIEW_PATH . '/public_header.php';
                                 </div>
                             </div>
 
-                            <div class="alert alert-light border mt-3 mb-0" id="ringkasanBiaya"
+                            <div class="ringkasan-biaya mt-3 mb-0" id="ringkasanBiaya"
                                  data-biaya-pendaftaran="<?= e((string) $biayaBaru) ?>">
                                 <div class="d-flex justify-content-between small mb-1">
                                     <span>Biaya pendaftaran</span>
@@ -488,24 +508,21 @@ require VIEW_PATH . '/public_header.php';
                             <script type="application/json" id="dataTarifPaket"><?= json_encode($tarifMap, JSON_UNESCAPED_UNICODE) ?></script>
                         </div>
 
-                        <hr class="my-4">
-
-                        <hr class="my-4">
-
-                        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                            <div class="small text-muted">
-                                <i class="bi bi-shield-lock me-1"></i> Data Anda disimpan aman dan hanya digunakan untuk proses pendaftaran.
+                        <div class="form-submit-bar">
+                            <div class="form-submit-note">
+                                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                                <span>Data Anda disimpan aman dan hanya digunakan untuk proses pendaftaran.</span>
                             </div>
-                            <button type="submit" class="btn btn-brand btn-lg px-4" <?= $periodeAktif === null ? 'disabled' : '' ?>>
-                                <i class="bi bi-send me-1"></i> Kirim Pendaftaran
+                            <button type="submit" class="btn btn-brand btn-lg" <?= $periodeAktif === null ? 'disabled' : '' ?>>
+                                <i class="bi bi-send me-1" aria-hidden="true"></i> Kirim Pendaftaran
                             </button>
                         </div>
                     </form>
                 </div>
             </div>
 
-            <div class="text-center mt-3">
-                <a href="<?= e(public_url('index.php')) ?>" class="text-muted small"><i class="bi bi-arrow-left"></i> Kembali ke beranda</a>
+            <div class="text-center mt-4">
+                <a href="<?= e(public_url('index.php')) ?>" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali ke beranda</a>
             </div>
         </div>
     </div>
